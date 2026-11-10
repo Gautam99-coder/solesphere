@@ -1,0 +1,11 @@
+const express = require("express");
+const { protect, adminOnly } = require("../middleware/authMiddleware");
+const { getActivePromotions, getAdminPromotions, createPromotion, updatePromotion, deletePromotion } = require("../controllers/promotionController");
+const router = express.Router();
+router.get("/active", getActivePromotions);
+router.use(protect, adminOnly);
+router.get("/admin", getAdminPromotions);
+router.post("/admin", createPromotion);
+router.put("/admin/:id", updatePromotion);
+router.delete("/admin/:id", deletePromotion);
+module.exports = router;
