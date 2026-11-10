@@ -37,20 +37,19 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 
+const allowedOrigins = new Set([
+  "https://solesphere-xvmu.onrender.com",
+  "http://localhost:5173",
+  ...String(process.env.CLIENT_URL || "").split(",").map((origin) => origin.trim()).filter(Boolean),
+]);
+
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error("This origin is not allowed by CORS."));
+  },
   credentials: true,
 }));
-// Security middleware
-app.use(helmet());
-
-// CORS configuration
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true,
-  })
-);
 
 // Body parsing
 app.use(express.json({ limit: "10kb" }));

@@ -12,13 +12,17 @@ const generateToken = (userId) => jwt.sign(
   { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
 );
 
-const cookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-  path: "/",
-});
+const cookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === "production" || process.env.RENDER === "true";
+  const sameSite = process.env.COOKIE_SAME_SITE || (isProduction ? "none" : "lax");
+  return {
+    httpOnly: true,
+    secure: isProduction || sameSite === "none",
+    sameSite,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: "/",
+  };
+};
 
 const sendAuthResponse = (res, user, statusCode) => {
   res.cookie("token", generateToken(user._id), cookieOptions());

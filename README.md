@@ -39,12 +39,12 @@ Requirements: Node.js 20.19+ (Vite 8), npm, and MongoDB. MongoDB transactions us
    cd ../frontend && npm install
    ```
 
-2. Copy `backend/.env.example` to `backend/.env`, then fill in your own values. Set `CLIENT_URL=http://localhost:5173`, a long random `JWT_SECRET`, a separate random `OTP_HASH_SECRET`, `RETURN_WINDOW_DAYS=7`, MongoDB `MONGO_URI`, and `PORT=5000`. Configure Cloudinary (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`), Razorpay test credentials (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`), and a Gmail sender plus Gmail app password (`EMAIL_USER`, `EMAIL_PASS`) for OTP, order, and return emails. Registration and recovery accept `@gmail.com` addresses and verify mailbox access with a six-digit code; they do not use a Google identity-provider API. Never commit `.env`.
+2. Copy `backend/.env.example` to `backend/.env`, then fill in your own values. Set `CLIENT_URL=https://solesphere-xvmu.onrender.com`, a long random `JWT_SECRET`, a separate random `OTP_HASH_SECRET`, `RETURN_WINDOW_DAYS=7`, MongoDB `MONGO_URI`, and `PORT=5000`. Configure Cloudinary (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`), Razorpay test credentials (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`), and a Gmail sender plus Gmail app password (`EMAIL_USER`, `EMAIL_PASS`) for OTP, order, and return emails. Registration and recovery accept `@gmail.com` addresses and verify mailbox access with a six-digit code; they do not use a Google identity-provider API. Never commit `.env`.
 
 3. Optionally create `frontend/.env.local`:
 
    ```dotenv
-   VITE_API_URL=http://localhost:5000/api
+   VITE_API_URL=https://solesphere-tsuq.onrender.com/api
    ```
 
 4. Start backend and frontend in separate terminals:
@@ -54,7 +54,7 @@ Requirements: Node.js 20.19+ (Vite 8), npm, and MongoDB. MongoDB transactions us
    cd frontend && npm run dev
    ```
 
-The frontend defaults to `http://localhost:5000/api`. The backend currently accepts the Vite origin configured in `CLIENT_URL`.
+The frontend defaults to the deployed API at `https://solesphere-tsuq.onrender.com/api`. To use a local backend, set `VITE_API_URL=http://localhost:5000/api` in `frontend/.env.local`. The backend CORS allowlist includes `https://solesphere-xvmu.onrender.com`; `CLIENT_URL` can contain additional comma-separated origins. In production, auth cookies use `SameSite=None; Secure` for cross-origin requests.
 
 ## Database seeding
 
