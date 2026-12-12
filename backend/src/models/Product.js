@@ -80,6 +80,17 @@ const productSchema = new mongoose.Schema(
       ],
     },
 
+    gender: {
+      type: String,
+      enum: ["Men", "Women", "Kids", "Unisex"],
+      default: "Unisex",
+    },
+
+    occasion: {
+      type: [String],
+      default: ["Casual"],
+    },
+
     price: {
       type: Number,
       required: true,
