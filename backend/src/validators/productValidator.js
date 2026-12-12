@@ -20,6 +20,10 @@ const productSchema = z.object({
 
   category: z.enum(categories),
 
+  gender: z.enum(["Men", "Women", "Kids", "Unisex"]).default("Unisex"),
+
+  occasion: z.array(z.string()).default(["Casual"]),
+
   price: z.coerce.number().positive(),
 
   discountPrice: z.preprocess(
