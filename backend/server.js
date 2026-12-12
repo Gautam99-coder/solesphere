@@ -19,6 +19,7 @@ const orderRoutes = require("./src/routes/orderRoutes");
 const paymentRoutes = require("./src/routes/paymentRoutes");
 const emailRoutes = require("./src/routes/emailRoutes");
 const promotionRoutes = require("./src/routes/promotionRoutes");
+const storefrontRoutes = require("./src/routes/storefrontRoutes");
 
 
 
@@ -38,6 +39,8 @@ app.use(express.urlencoded({ extended: true }));
 
 
 const allowedOrigins = new Set([
+  "https://solesphere-2ulff7dzp-gautam99-coder.vercel.app",
+  "https://solesphere-msup.vercel.app",
   "https://solesphere-xvmu.onrender.com",
   "http://localhost:5173",
   ...String(process.env.CLIENT_URL || "").split(",").map((origin) => origin.trim()).filter(Boolean),
@@ -78,6 +81,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/emails", emailRoutes);
 app.use("/api/promotions", promotionRoutes);
+app.use("/api/storefront", storefrontRoutes);
 
 // Error handling
 app.use(notFound);
