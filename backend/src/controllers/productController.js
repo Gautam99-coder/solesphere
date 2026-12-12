@@ -16,6 +16,10 @@ const normalizePayload = (body) => {
     data.tags = JSON.parse(data.tags);
   }
 
+  if (typeof data.occasion === "string") {
+    data.occasion = JSON.parse(data.occasion);
+  }
+
   if (typeof data.featured === "string") {
     data.featured = data.featured === "true";
   }
@@ -93,6 +97,11 @@ const getProducts = async (req, res) => {
     search,
     category,
     brand,
+    gender,
+    occasion,
+    color,
+    size,
+    onSale,
     minPrice,
     maxPrice,
     sort = "newest",
@@ -103,13 +112,61 @@ const getProducts = async (req, res) => {
 
   const filter = { isActive: true };
 
-  if (category) filter.category = category;
+  if (category) {
+    const cats = String(category).split(",").map((c) => c.trim()).filter(Boolean);
+    filter.category = cats.length > 1 ? { $in: cats } : cats[0];
+  }
 
   if (brand) {
-    filter.brand = new RegExp(
-      `^${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
-      "i"
-    );
+    const brands = String(brand).split(",").map((b) => b.trim()).filter(Boolean);
+    if (brands.length > 1) {
+      filter.brand = {
+        $in: brands.map((b) => new RegExp(`^${b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i")),
+      };
+    } else if (brands.length === 1) {
+      filter.brand = new RegExp(
+        `^${brands[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+        "i"
+      );
+    }
+  }
+
+  if (gender) {
+    const genders = String(gender).split(",").map((g) => g.trim()).filter(Boolean);
+    if (genders.length === 1 && ["Men", "Women", "Kids"].includes(genders[0])) {
+      filter.gender = { $in: [genders[0], "Unisex"] };
+    } else if (genders.length > 0) {
+      filter.gender = { $in: genders };
+    }
+  }
+
+  if (occasion) {
+    const occasions = String(occasion).split(",").map((o) => o.trim()).filter(Boolean);
+    if (occasions.length > 0) {
+      filter.occasion = {
+        $in: occasions.map((o) => new RegExp(`^${o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i")),
+      };
+    }
+  }
+
+  if (color) {
+    const colors = String(color).split(",").map((c) => c.trim()).filter(Boolean);
+    if (colors.length > 0) {
+      filter["variants.color"] = {
+        $in: colors.map((c) => new RegExp(c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")),
+      };
+    }
+  }
+
+  if (size) {
+    const sizes = String(size).split(",").map((s) => s.trim()).filter(Boolean);
+    if (sizes.length > 0) {
+      filter.variants = { $elemMatch: { size: { $in: sizes }, stock: { $gt: 0 } } };
+    }
+  }
+
+  if (onSale === "true") {
+    filter.discountPrice = { $ne: null, $gt: 0 };
   }
 
   if (minPrice !== undefined || maxPrice !== undefined) {
